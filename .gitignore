@@ -1,0 +1,17 @@
+node_modules/
+dist/
+.venv/
+__pycache__/
+.pytest_cache/
+*.py[cod]
+.env
+.env.*
+!.env.example
+tmp/
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+backend/.env
+backend/football_champions.db
+backend/instance/
