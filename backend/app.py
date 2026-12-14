@@ -1,4 +1,5 @@
 import copy
+import hmac
 import logging
 import os
 import secrets
@@ -116,6 +117,27 @@ def create_app(test_config=None):
     @app.get("/api/health")
     def health():
         return jsonify(status="ok")
+
+    @app.post("/api/telegram/webhook")
+    def telegram_webhook():
+        expected_secret = os.getenv("TELEGRAM_WEBHOOK_SECRET", "")
+        supplied_secret = request.headers.get("X-Telegram-Bot-Api-Secret-Token", "")
+        if not expected_secret or not hmac.compare_digest(supplied_secret, expected_secret):
+            return jsonify(error="Unauthorized"), 401
+        update = request.get_json(silent=True) or {}
+        message = update.get("message") or {}
+        chat = message.get("chat") or {}
+        if not str(message.get("text", "")).startswith("/start") or chat.get("type") != "private":
+            return jsonify(ok=True)
+        return jsonify(
+            method="sendMessage",
+            chat_id=chat["id"],
+            text="Добро пожаловать в Football Champions! Нажми «Играть», чтобы открыть игру.",
+            reply_markup={"inline_keyboard": [[{
+                "text": "⚽ Играть",
+                "web_app": {"url": "https://footboolll-production.up.railway.app"},
+            }]]},
+        )
 
     @app.get("/api/games")
     @login_required
